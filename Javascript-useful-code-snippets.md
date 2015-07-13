@@ -476,7 +476,7 @@ console.log('Screen Size: ', mb.screenSize());
 
 ### MVC
 ```
-Why nagular is called MV* - It has controllers???
+
 ```
 
 
