@@ -191,3 +191,113 @@ http://addyosmani.com/jqprovenperformance/
 
 
 http://support.google.com/webmasters/bin/answer.py?hl=en&answer=99170
+
+
+
+
+1. Standards
+
+Avoid globals
+Global variables and function names are an incredibly bad idea. The reason is that every JavaScript file included in the page runs in the same scope. If you have global variables or functions in your code, scripts included after yours that contain the same variable and function names will overwrite your variables/functions.
+
+You can protect those from being overwritten by using an object literal:
+
+var myNameSpace = {
+  current:null,
+  init:function(){...},
+  change:function(){...},
+  verify:function(){...}
+}
+
+
+Stick to a strict coding style
+Browsers are very forgiving when it comes to JavaScript syntax. This should not however be a reason for you to write sloppy code that relies on browsers to make it work.
+
+The easiest way to check the syntactical quality of your code is to run it through a code quality tool such as JSLint or Closure Compiler. Clean and valid code means less confusing bugs to fix, easier handover to other developers and better code security. When you rely on hacks to get your code to work it is likely that there is also a security exploit that uses the same hacks. In addition, as hacks get fixed in browsers, your code will cease to work in the next version of the browser.
+
+
+Unit test your code (Jasmine)
+One of the biggest challenges facing web applications is the support of web browsers with different versions. JavaScript code running on Safari does not necessarily work on Windows Internet Explorer (IE), Firefox, or Google Chrome. Without unit testing this code may pay for repeated testing of web applications after upgrading or supporting new browsers. Also a good unit testing tool allows you to write more efficient code which will be easier to maintain in longer term.   
+
+
+2. Best Practices
+
+Avoid Eval
+Your JavaScript can work well without the use of ‘eval’ function. For those not aware, it gives access to JavaScript compiler. If a string is passed as parameter then its result can be executed.
+
+This will degrade your code’s performance though it acts as a boon during development phase. Avoid ‘eval’ in live environment.
+
+
+Minimise DOM access
+DOM is one of the most complex APIs that slows down the code execution process. At times the web page might not load or it might load incompletely. Better to avoid DOM.
+
+
+Don't Pass a String to "SetInterval" or "SetTimeOut"
+setTimeOut( “document.getID(‘value’)”, 3000);
+
+In above code document.getID(‘value’) is used as a string that is processed within the “setTimeOut” function. This is similar to “eval” function which executes a string during every execution of code thus degrading performance. Henceforth, it is suggested to pass a function within such functions:
+
+setTimeOut(yourFunction, 3000);
+
+
+Don’t trust any data
+One of the main points to bear in mind when talking about code and data security is not to trust any data. This is not only about evil people wanting to hack your systems; it starts with plain usability. Users will enter incorrect data, all the time. Not because they are stupid, but because they are busy, distracted or the wording on your instructions is confusing them.
+
+In short, make sure that all the data that goes into your systems is clean and exactly what you need. This is most important on the backend when writing out parameters retrieved from the URL. In JavaScript, it is very important to test the type of parameters sent to your functions (using the ‘typeof’ keyword). The following would be an error if members is not an Array (for example for a string it’ll create a list item for each character of the string):
+
+function buildMemberList(members){
+  var all = members.length;
+  var ul = document.createElement('ul');
+  for(var i=0;i<all;i++){
+    var li = document.createElement('li');
+    li.appendChild(document.createTextNode(members[i].name));
+    ul.appendChild(li);
+  }
+  return ul;
+}
+
+In order to make this work, you need to check the type of members and make sure it is an array:
+
+function buildMemberList(members){
+  if(typeof members === 'object' && 
+     typeof members.slice === 'function'){
+    var all = members.length;
+    var ul = document.createElement('ul');
+    for(var i=0;i<all;i++){
+      var li = document.createElement('li');
+      li.appendChild(document.createTextNode(members[i].name));
+      ul.appendChild(li);
+    }
+    return ul;
+  }
+}
+
+Arrays are tricky as they tell you they are objects. To ensure that they are arrays, check one of the methods only arrays have.
+
+Another very insecure practice is to read information from the DOM and use it without comparison. For example, debug some code that caused the JavaScript functionality to break. Reading a user name out of the innerHTML from a page element and calling a function with the data as a parameter. As the user name could be any UTF-8 character this included quotation marks and single quotes. These would end any string and the remaining part would be erroneous data. In addition, any user changing the HTML using a tool like Firebug or Opera DragonFly could change the user name to anything and inject this data into your functions.
+
+The same applies to forms that validate only on the client side. For DOM access, check that the element you try to reach and alter is really available and what you expect it to be — otherwise your code may fail or cause strange rendering bugs.
+
+
+Optimize loops
+Loops can become very slow if you don’t do them right. One of the most common mistake is to read the length attribute of an array at every iteration:
+
+var names = ['George','Ringo','Paul','John'];
+for(var i=0;i<names.length;i++){
+  doSomeThingWith(names[i]);
+}
+
+This means that every time the loop runs, JavaScript needs to read the length of the array. You can avoid that by storing the length value in a different variable:
+
+var names = ['George','Ringo','Paul','John'];
+var all = names.length;
+for(var i=0;i<all;i++){
+  doSomeThingWith(names[i]);
+}
+
+
+Modularize - one function per task
+This is a general programming best practice — making sure that you create functions that fulfill one job at a time makes it easy for other developers to debug and change your code without having to scan through all the code to work out what code block performs what function.
+
+This also applies to creating helper functions for common tasks. If you find yourself doing the same thing in several different functions then it is a good idea to create a more generic helper function instead, and reuse that functionality where it is needed.
+
